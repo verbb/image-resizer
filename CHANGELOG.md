@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Resizing images from the control panel now requires the “Resize images” permission and permission to replace files in each asset’s volume.
+
+### Fixed
+- Fixed a high-severity authorization vulnerability affecting image resizing.
+
 ## 3.0.14 - 2025-07-18
 
 ### Changed
