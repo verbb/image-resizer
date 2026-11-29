@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a high-severity authorization vulnerability affecting queue management.
+
+### Removed
+- Removed the “Clear pending tasks” button from the plugin settings. Use Craft’s Utilities › Queue Manager instead.
+
 ## 2.2.3 - 2023-12-20
 
 ### Fixed

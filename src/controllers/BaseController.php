@@ -1,5 +1,4 @@
 <?php
-
 namespace verbb\imageresizer\controllers;
 
 use Craft;
@@ -12,12 +11,6 @@ use verbb\imageresizer\jobs\ImageResize;
 
 class BaseController extends Controller
 {
-    // Properties
-    // =========================================================================
-
-    protected $allowAnonymous = ['clear-tasks'];
-
-
     // Public Methods
     // =========================================================================
 
@@ -27,6 +20,7 @@ class BaseController extends Controller
 
         $sourceOptions = array();
         $folderOptions = array();
+
         /** @var Volume $source */
         foreach (Craft::$app->volumes->getAllVolumes() as $source) {
             $sourceOptions[] = array('label' => $source->name, 'value' => $source->id);
@@ -77,18 +71,6 @@ class BaseController extends Controller
     }
 
     /**
-     * Function to clear (delete) all stuck tasks.
-     *
-     * @throws \yii\db\Exception
-     */
-    public function actionClearTasks()
-    {
-        Craft::$app->getDb()->createCommand()->delete('queue')->execute();
-
-        return $this->redirect('image-resizer/settings');
-    }
-
-    /**
      * @return \yii\web\Response
      * @throws \yii\web\BadRequestHttpException
      */
@@ -96,7 +78,7 @@ class BaseController extends Controller
     {
         $this->requirePostRequest();
         $this->requireAcceptsJson();
-        
+
         $taskId = Craft::$app->getRequest()->getParam('taskId');
 
         $result = ImageResizer::$plugin->logs->getLogsForTaskId($taskId);
