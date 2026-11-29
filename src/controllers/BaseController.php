@@ -10,7 +10,6 @@ use craft\elements\Asset;
 use craft\web\Controller;
 
 use yii\web\BadRequestHttpException;
-use yii\web\ForbiddenHttpException;
 use yii\web\Response;
 
 class BaseController extends Controller
@@ -109,11 +108,6 @@ class BaseController extends Controller
 
         if (!$assets) {
             throw new BadRequestHttpException('No assets were found for this resize.');
-        }
-
-        // Authorize the complete snapshot before queueing anything so mixed selections fail atomically.
-        foreach ($assets as $asset) {
-            $this->_requireReplacePermission($asset);
         }
 
         $assetIds = array_map(fn(Asset $asset): int => (int)$asset->id, $assets);
@@ -223,28 +217,6 @@ class BaseController extends Controller
             return $this->_getPositiveInteger($value, $name, self::MAX_RESIZE_DIMENSION);
         } catch (BadRequestHttpException) {
             throw new BadRequestHttpException("The $name parameter must be between 1 and " . self::MAX_RESIZE_DIMENSION . '.');
-        }
-    }
-
-    /**
-     * Resizing overwrites the original file, so mirror Craft's own checks for replacing an asset's file.
-     * Craft's `AssetsControllerTrait` helpers only arrived in Craft 4.5, so they're inlined here.
-     */
-    private function _requireReplacePermission(Asset $asset): void
-    {
-        if (!$asset->volumeId) {
-            throw new BadRequestHttpException('Only assets in a volume can be resized.');
-        }
-
-        $userSession = Craft::$app->getUser();
-        $volumeUid = $asset->getVolume()->uid;
-
-        if (!$userSession->checkPermission("replaceFiles:$volumeUid")) {
-            throw new ForbiddenHttpException('User is not permitted to perform this action.');
-        }
-
-        if ($asset->uploaderId != $userSession->getId() && !$userSession->checkPermission("replacePeerFiles:$volumeUid")) {
-            throw new ForbiddenHttpException('User is not permitted to perform this action.');
         }
     }
 
