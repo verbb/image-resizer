@@ -83,10 +83,11 @@ class BaseController extends Controller
                 throw new BadRequestHttpException('A valid asset folder is required.');
             }
 
-            $assets = Asset::find()
+            // Only fetch IDs, as a large folder could exhaust memory if every asset were loaded here.
+            $assetIds = Asset::find()
                 ->limit(null)
                 ->folderId($folder->id)
-                ->all();
+                ->ids();
         } else {
             if ($assetFolderId !== null) {
                 throw new BadRequestHttpException('An asset folder requires a folder resize.');
@@ -102,15 +103,11 @@ class BaseController extends Controller
             if (count($assetsById) !== count($assetIds)) {
                 throw new BadRequestHttpException('One or more selected assets could not be found.');
             }
-
-            $assets = array_map(fn(int $assetId): Asset => $assetsById[$assetId], $assetIds);
         }
 
-        if (!$assets) {
+        if (!$assetIds) {
             throw new BadRequestHttpException('No assets were found for this resize.');
         }
-
-        $assetIds = array_map(fn(Asset $asset): int => (int)$asset->id, $assets);
 
         Craft::$app->getQueue()->push(new ImageResize([
             'description' => 'Resizing images',
