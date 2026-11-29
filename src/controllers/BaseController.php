@@ -77,10 +77,11 @@ class BaseController extends Controller
                 throw new BadRequestHttpException('A valid asset folder is required.');
             }
 
-            $assets = Asset::find()
+            // Only IDs are needed to queue the job, and loading every element in a large folder can exhaust memory.
+            $assetIds = array_map('intval', Asset::find()
                 ->limit(null)
                 ->folderId($folder->id)
-                ->all();
+                ->ids());
         } else {
             if ($assetFolderId !== null) {
                 throw new BadRequestHttpException('An asset folder requires a folder resize.');
@@ -96,26 +97,14 @@ class BaseController extends Controller
             if (count($assetsById) !== count($assetIds)) {
                 throw new BadRequestHttpException('One or more selected assets could not be found.');
             }
-
-            $assets = [];
-
-            foreach ($assetIds as $assetId) {
-                $assets[] = $assetsById[$assetId];
-            }
         }
 
-        if (!$assets) {
+        if (!$assetIds) {
             throw new BadRequestHttpException('No assets were found for this resize.');
         }
 
         // Unlike Craft 5, replace-file permission on each volume isn't required. Editors with "Resize images"
         // have always been able to resize any asset they can select, and requiring it would lock them out.
-        $assetIds = [];
-
-        foreach ($assets as $asset) {
-            $assetIds[] = (int)$asset->id;
-        }
-
         Craft::$app->queue->push(new ImageResize([
             'description' => 'Resizing images',
             'taskId' => $taskId,
