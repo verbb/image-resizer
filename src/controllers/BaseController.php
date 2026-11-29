@@ -10,7 +10,6 @@ use verbb\imageresizer\ImageResizer;
 use verbb\imageresizer\jobs\ImageResize;
 
 use yii\web\BadRequestHttpException;
-use yii\web\ForbiddenHttpException;
 
 class BaseController extends Controller
 {
@@ -109,12 +108,11 @@ class BaseController extends Controller
             throw new BadRequestHttpException('No assets were found for this resize.');
         }
 
-        // Authorize the complete snapshot before queueing anything so mixed selections fail atomically.
+        // Unlike Craft 5, replace-file permission on each volume isn't required. Editors with "Resize images"
+        // have always been able to resize any asset they can select, and requiring it would lock them out.
         $assetIds = [];
 
         foreach ($assets as $asset) {
-            $this->_requireReplacePermission($asset);
-
             $assetIds[] = (int)$asset->id;
         }
 
@@ -218,28 +216,6 @@ class BaseController extends Controller
             return $this->_getPositiveInteger($value, $name, self::MAX_RESIZE_DIMENSION);
         } catch (BadRequestHttpException $e) {
             throw new BadRequestHttpException("The $name parameter must be between 1 and " . self::MAX_RESIZE_DIMENSION . '.');
-        }
-    }
-
-    /**
-     * Resizing overwrites the original file, so mirror Craft's own checks for replacing an asset's file.
-     * Craft 3 keeps these helpers protected on `AssetsController`, so they're inlined here.
-     */
-    private function _requireReplacePermission(Asset $asset)
-    {
-        if (!$asset->volumeId) {
-            throw new BadRequestHttpException('Only assets in a volume can be resized.');
-        }
-
-        $userSession = Craft::$app->getUser();
-        $volumeUid = $asset->getVolume()->uid;
-
-        if (!$userSession->checkPermission("replaceFilesInVolume:$volumeUid")) {
-            throw new ForbiddenHttpException('User is not permitted to perform this action.');
-        }
-
-        if ($asset->uploaderId != $userSession->getId() && !$userSession->checkPermission("replacePeerFilesInVolume:$volumeUid")) {
-            throw new ForbiddenHttpException('User is not permitted to perform this action.');
         }
     }
 
