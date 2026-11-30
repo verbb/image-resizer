@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.15 - 2026-11-30
 
 ### Changed
 - Resizing images now requires a control panel request and the “Resize images” permission.
