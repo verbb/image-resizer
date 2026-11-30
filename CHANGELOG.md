@@ -57,7 +57,7 @@
 - Route plugin settings through the plugin’s authorized settings controller.
 
 ### Fixed
-- Fixed a high-severity authorization vulnerability.
+- Fixed a high-severity authorization vulnerability. ([GHSA-fw3m-w98j-3hg6](https://github.com/verbb/image-resizer/security/advisories/GHSA-fw3m-w98j-3hg6))
 - Fixed a medium-severity authorization vulnerability affecting resize logs and task summaries.
 - Fixed a medium-severity image sanitization vulnerability.
 - Fixed local and remote resize persistence so skipped or failed resizes preserve originals and configured volume subpaths are honored.
