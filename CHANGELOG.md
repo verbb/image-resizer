@@ -6,8 +6,8 @@
 - Resizing images now requires a control panel request from a user with the “Resize images” permission.
 
 ### Fixed
-- Fixed a high-severity authorization vulnerability affecting image resizing.
-- Fixed a high-severity authorization vulnerability affecting queue management.
+- Fixed a high-severity authorization vulnerability affecting image resizing. ([GHSA-fw3m-w98j-3hg6](https://github.com/verbb/image-resizer/security/advisories/GHSA-fw3m-w98j-3hg6))
+- Fixed a high-severity authorization vulnerability affecting queue management. ([GHSA-25jf-rhc5-9j8f](https://github.com/verbb/image-resizer/security/advisories/GHSA-25jf-rhc5-9j8f))
 
 ### Removed
 - Removed the “Clear pending tasks” button from the plugin settings. Use Craft’s Utilities › Queue Manager instead.
