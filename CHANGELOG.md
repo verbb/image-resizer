@@ -6,7 +6,7 @@
 - Resizing images now requires a control panel request and the “Resize images” permission.
 
 ### Fixed
-- Fixed a high-severity authorization vulnerability affecting image resizing.
+- Fixed a high-severity authorization vulnerability affecting image resizing. ([GHSA-fw3m-w98j-3hg6](https://github.com/verbb/image-resizer/security/advisories/GHSA-fw3m-w98j-3hg6))
 
 ## 3.0.14 - 2025-07-18
 
