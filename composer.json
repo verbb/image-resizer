@@ -40,5 +40,8 @@
         "documentationUrl": "https://github.com/verbb/image-resizer",
         "changelogUrl": "https://raw.githubusercontent.com/verbb/image-resizer/craft-5/CHANGELOG.md",
         "class": "verbb\\imageresizer\\ImageResizer"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
