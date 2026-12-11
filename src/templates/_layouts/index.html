@@ -4,8 +4,14 @@
 
 {% set tabs = {
     logs: { label: "Logs" | t('image-resizer'), url: url('image-resizer/logs') },
-    settings: { label: "Settings" | t('image-resizer'), url: url('image-resizer/settings') },
 } %}
+
+{# Settings are admin-only, so don't offer the tab to people who can only view the logs. #}
+{% if currentUser.admin %}
+    {% set tabs = tabs | merge({
+        settings: { label: "Settings" | t('image-resizer'), url: url('image-resizer/settings') },
+    }) %}
+{% endif %}
 
 {% if title is not defined %}
     {% set title = 'Image Resizer ' ~ tabs[selectedTab].label %}

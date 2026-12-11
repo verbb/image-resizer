@@ -1,6 +1,7 @@
 <?php
 
 return [
+  'Access Image Resizer' => 'Access Image Resizer',
   'Add an asset volume' => 'Add an asset volume',
   'All Asset Volume Settings' => 'All Asset Volume Settings',
   'Animated GIFs are not resized.' => 'Animated GIFs are not resized.',

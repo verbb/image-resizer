@@ -98,6 +98,9 @@ class ImageResizer extends Plugin
             $event->permissions[] = [
                 'heading' => Craft::t('image-resizer', 'Image Resizer'),
                 'permissions' => [
+                    // Craft requires this for every control panel page under `image-resizer/`, but only registers it for
+                    // plugins with a control panel section. Without it, only admins can open the resize logs.
+                    'accessPlugin-' . $this->id => ['label' => Craft::t('image-resizer', 'Access Image Resizer')],
                     'imageResizer-resizeImage' => ['label' => Craft::t('image-resizer', 'Resize images')],
                     'imageResizer-viewLogs' => [
                         'label' => Craft::t('image-resizer', 'View all resize logs'),

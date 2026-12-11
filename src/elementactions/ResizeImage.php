@@ -34,7 +34,10 @@ class ResizeImage extends ElementAction
         $imageWidth = $settings->useGlobalSettings ? (int)$settings->imageWidth : '';
         $imageHeight = $settings->useGlobalSettings ? (int)$settings->imageHeight : '';
         $type = Json::encode(static::class);
-        $canViewLogs = Json::encode(Craft::$app->getUser()->checkPermission('imageResizer-viewLogs'));
+        $user = Craft::$app->getUser();
+
+        // The logs page also needs plugin access, so only link to it when the user can open it.
+        $canViewLogs = Json::encode($user->checkPermission('accessPlugin-' . ImageResizer::$plugin->id) && $user->checkPermission('imageResizer-viewLogs'));
 
         Craft::$app->getView()->registerAssetBundle(ImageResizerAsset::class);
 

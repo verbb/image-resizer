@@ -31,6 +31,7 @@ class LogsController extends Controller
     public function actionClear(): Response
     {
         $this->requirePostRequest();
+
         $this->_requireLogViewAccess();
         $this->requirePermission('imageResizer-clearLogs');
 
@@ -46,6 +47,7 @@ class LogsController extends Controller
     private function _requireLogViewAccess(): void
     {
         $this->requireCpRequest();
+        $this->requirePermission('accessPlugin-' . ImageResizer::$plugin->id);
         $this->requirePermission('imageResizer-viewLogs');
     }
 }
