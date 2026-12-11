@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.1.0 - 2026-12-11
 
 ### Added
 - Added read-only plugin settings for admins when `allowAdminChanges` is disabled, including access to Resize Bulk. ([#90](https://github.com/verbb/image-resizer/issues/90), [#57](https://github.com/verbb/image-resizer/issues/57))
