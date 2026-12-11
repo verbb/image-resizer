@@ -27,12 +27,25 @@
 
 {{ forms.lightswitchField({
     label: 'Non-destructive' | t('image-resizer'),
-    instructions: 'Image Resizer will save a pre-resize copy in an `originals` folder. Upload backups follow Craft’s configured image sanitization and metadata settings.' | t('image-resizer'),
+    instructions: 'Whether to save a pre-resize copy in the **Originals Folder**. Upload backups follow Craft’s configured image sanitization and metadata settings.' | t('image-resizer'),
     id: 'nonDestructiveResize',
     name: 'nonDestructiveResize',
     on: settings.nonDestructiveResize,
     warning: macros.configWarning('nonDestructiveResize', 'image-resizer'),
+    toggle: 'originals-folder-settings',
 }) }}
+
+<div id="originals-folder-settings" class="{{ not settings.nonDestructiveResize and not settings.hasErrors('originalsFolder') ? 'hidden' }}">
+    {{ forms.textField({
+        label: 'Originals Folder' | t('image-resizer'),
+        instructions: 'The folder in each volume where pre-resize copies are saved. Craft leaves folders that start with an underscore, such as `_originals`, out of Assets.' | t('image-resizer'),
+        id: 'originalsFolder',
+        name: 'originalsFolder',
+        value: settings.originalsFolder,
+        errors: settings.getErrors('originalsFolder'),
+        warning: macros.configWarning('originalsFolder', 'image-resizer'),
+    }) }}
+</div>
 
 <hr>
 

@@ -5,6 +5,7 @@
 ### Added
 - Added read-only plugin settings for admins when `allowAdminChanges` is disabled, including access to Resize Bulk. ([#90](https://github.com/verbb/image-resizer/issues/90), [#57](https://github.com/verbb/image-resizer/issues/57))
 - Added an “Include subfolders” option when bulk resizing a folder, to resize images in all of its subfolders as well ([#84](https://github.com/verbb/image-resizer/issues/84)).
+- Added the “Originals Folder” setting (`originalsFolder`) to choose where non-destructive resizing saves original images. Folders that start with an underscore, such as `_originals`, stay out of Assets. ([#61](https://github.com/verbb/image-resizer/issues/61))
 
 ### Fixed
 - Fixed animated GIFs being resized, which could fail the upload or drop the animation. Animated GIFs are now skipped. ([#86](https://github.com/verbb/image-resizer/issues/86))

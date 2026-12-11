@@ -281,7 +281,11 @@ class Resize extends Component
             // best-effort so backup or indexing failures do not abort the requested resize.
             if ($settings->nonDestructiveResize) {
                 try {
-                    $folderPath = 'originals/';
+                    $folderPath = $settings->getOriginalsFolderPath();
+
+                    if ($folderPath === null) {
+                        throw new Exception('The originals folder setting must be a folder path inside the volume.');
+                    }
 
                     if (!$volume->directoryExists($folderPath)) {
                         $volume->createDirectory($folderPath);
@@ -323,15 +327,18 @@ class Resize extends Component
                             }
                         }
 
-                        try {
-                            $session = $assetIndexer->createIndexingSession([$volume]);
-                            $assetIndexer->indexFile($volume, $filePath, $session->id);
-                            $assetIndexer->stopIndexingSession($session);
-                        } catch (Exception $indexException) {
-                            ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'error', $filename, [
-                                'message' => 'Saved originals backup, but failed to index it: ' . $indexException->getMessage(),
-                                'path' => $filePath,
-                            ]);
+                        // Craft never indexes folders that start with an underscore, so backups saved there stay out of Assets.
+                        if ($this->_isIndexableFolder($folderPath)) {
+                            try {
+                                $session = $assetIndexer->createIndexingSession([$volume]);
+                                $assetIndexer->indexFile($volume, $filePath, $session->id);
+                                $assetIndexer->stopIndexingSession($session);
+                            } catch (Exception $indexException) {
+                                ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'error', $filename, [
+                                    'message' => 'Saved originals backup, but failed to index it: ' . $indexException->getMessage(),
+                                    'path' => $filePath,
+                                ]);
+                            }
                         }
                     }
                 } catch (Throwable $backupException) {
@@ -598,6 +605,21 @@ class Resize extends Component
             !Craft::$app->getRequest()->getIsCpRequest() ||
             Craft::$app->getConfig()->getGeneral()->sanitizeCpImageUploads
         );
+    }
+
+    /**
+     * Whether Craft's asset indexer accepts files in this folder. It rejects any path with a segment
+     * that starts with an underscore.
+     */
+    private function _isIndexableFolder(string $folderPath): bool
+    {
+        foreach (explode('/', trim($folderPath, '/')) as $segment) {
+            if (str_starts_with($segment, '_')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

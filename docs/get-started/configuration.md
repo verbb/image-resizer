@@ -110,7 +110,18 @@ Whether to skip resulting larger images.
 
 **Type:** `bool` · **Default:** `false`
 
-Whether to save a pre-resize copy in an `originals` folder. Upload backups follow Craft’s configured image sanitisation and metadata settings.
+Whether to save a pre-resize copy in the [`originalsFolder`](#originalsfolder). Upload backups follow Craft’s configured image sanitisation and metadata settings.
+:::
+
+
+::: reference
+### `originalsFolder`
+
+**Type:** `string` · **Default:** `'originals'`
+
+The folder in each volume where [`nonDestructiveResize`](#nondestructiveresize) saves pre-resize copies. Use a path relative to the volume, such as `_originals` or `backups/originals`, without `..` or a leading slash.
+
+Craft doesn’t index folders that start with an underscore, so a name such as `_originals` keeps the copies on the file system but out of the Assets index. Changing the folder only affects new copies, so any copies in the previous folder stay where they are.
 :::
 
 
