@@ -15,6 +15,7 @@
 ### Fixed
 - Fixed animated GIFs being resized, which could fail the upload or drop the animation. Animated GIFs are now skipped. ([#86](https://github.com/verbb/image-resizer/issues/86))
 - Fixed GIFs being resized when Craft’s `transformGifs` config setting is disabled. ([#86](https://github.com/verbb/image-resizer/issues/86))
+- Fixed animated WebP images being resized, which could fail the upload or drop the animation. Animated WebP images are now skipped.
 - Fixed the “Resize image” element action and bulk resizing using the all-volume width and height instead of each volume’s own settings. ([#72](https://github.com/verbb/image-resizer/issues/72))
 - Fixed people who aren’t admins being unable to open the resize logs, even with the “View all resize logs” permission. Give them the new “Access Image Resizer” permission as well.
 - Fixed the Logs page showing a Settings tab to people who aren’t admins.

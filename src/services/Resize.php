@@ -169,6 +169,13 @@ class Resize extends Component
                 return false;
             }
 
+            // Craft handles animated WebP images the same way on Imagick, so they have the same problems.
+            if (strtolower($extension) === 'webp' && $this->_isAnimatedWebp($path)) {
+                ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'skipped-animated-webp', $filename);
+
+                return false;
+            }
+
             $sourceDimensions = $this->_sourceImageDimensions($path, $extension);
 
             if ($sourceDimensions === null) {
@@ -534,6 +541,47 @@ class Resize extends Component
                 }
 
                 if (!$this->_skipGifSubBlocks($stream)) {
+                    return false;
+                }
+            }
+        } finally {
+            fclose($stream);
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a WebP holds more than one animation frame, read from its RIFF chunks without decoding it.
+     * Malformed or truncated files report false and are left to the decoder as before.
+     */
+    private function _isAnimatedWebp(string $path): bool
+    {
+        $stream = @fopen($path, 'rb');
+
+        if ($stream === false) {
+            return false;
+        }
+
+        try {
+            $header = fread($stream, 12);
+
+            if ($header === false || strlen($header) < 12 || !str_starts_with($header, 'RIFF') || substr($header, 8, 4) !== 'WEBP') {
+                return false;
+            }
+
+            $frames = 0;
+
+            while (($chunk = fread($stream, 8)) !== false && strlen($chunk) === 8) {
+                $size = unpack('V', substr($chunk, 4, 4))[1];
+
+                // Each frame of an animation is stored in its own ANMF chunk.
+                if (substr($chunk, 0, 4) === 'ANMF' && ++$frames > 1) {
+                    return true;
+                }
+
+                // Chunk data is padded to an even length.
+                if (fseek($stream, $size + ($size & 1), SEEK_CUR) !== 0) {
                     return false;
                 }
             }

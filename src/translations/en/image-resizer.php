@@ -5,6 +5,7 @@ return [
   'Add an asset volume' => 'Add an asset volume',
   'All Asset Volume Settings' => 'All Asset Volume Settings',
   'Animated GIFs are not resized.' => 'Animated GIFs are not resized.',
+  'Animated WebP images are not resized.' => 'Animated WebP images are not resized.',
   'Bulk Resize' => 'Bulk Resize',
   'Bulk resizing works through the folders in your asset volumes, so add a volume first.' => 'Bulk resizing works through the folders in your asset volumes, so add a volume first.',
   'Cancel' => 'Cancel',
