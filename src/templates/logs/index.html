@@ -17,8 +17,8 @@
         <pk-state-panel class="image-resizer-empty" heading="{{ 'No resize logs yet' | t('image-resizer') }}">
             {{ 'Entries appear here when images are resized on upload or in bulk.' | t('image-resizer') }}
 
-            {# Bulk resizing lives in the plugin settings, which need an admin with admin changes allowed. #}
-            {% if currentUser.admin and craft.app.config.general.allowAdminChanges %}
+            {# Bulk resizing lives in the plugin settings, which admins can open even where admin changes are disallowed. #}
+            {% if currentUser.admin %}
                 <a slot="actions" class="btn" href="{{ url('image-resizer/settings/resize-bulk') }}">{{ 'Resize images in bulk' | t('image-resizer') }}</a>
             {% endif %}
         </pk-state-panel>

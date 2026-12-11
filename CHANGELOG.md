@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added read-only plugin settings for admins when `allowAdminChanges` is disabled, including access to Resize Bulk. ([#90](https://github.com/verbb/image-resizer/issues/90), [#57](https://github.com/verbb/image-resizer/issues/57))
+
 ### Fixed
 - Fixed animated GIFs being resized, which could fail the upload or drop the animation. Animated GIFs are now skipped. ([#86](https://github.com/verbb/image-resizer/issues/86))
 - Fixed GIFs being resized when Craft’s `transformGifs` config setting is disabled. ([#86](https://github.com/verbb/image-resizer/issues/86))

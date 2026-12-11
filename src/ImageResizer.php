@@ -24,6 +24,8 @@ class ImageResizer extends Plugin
     // =========================================================================
 
     public bool $hasCpSettings = true;
+    // Craft 5.6+ links to read-only settings when admin changes are disallowed. Earlier releases ignore this property.
+    public bool $hasReadOnlyCpSettings = true;
     public string $schemaVersion = '2.0.0';
 
 
@@ -56,6 +58,12 @@ class ImageResizer extends Plugin
     public function getSettingsResponse(): mixed
     {
         return Craft::$app->getResponse()->redirect(UrlHelper::cpUrl('image-resizer/settings'));
+    }
+
+    public function getReadOnlySettingsResponse(): mixed
+    {
+        // The settings pages disable their own inputs when admin changes are disallowed.
+        return $this->getSettingsResponse();
     }
 
     // Protected Methods

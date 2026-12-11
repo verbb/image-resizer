@@ -3,22 +3,42 @@
 {% import '_includes/forms' as forms %}
 {% import 'image-resizer/_macros' as macros %}
 
-{% requireAdmin %}
+{# Admins only, without requiring admin changes, so the settings can be shown read-only. The requireAdmin tag only accepts that option from Craft 5.6. #}
+{% if not currentUser or not currentUser.admin %}{% exit 403 %}{% endif %}
 
 {% set selectedTab = selectedTab ?? craft.app.request.getSegment(3) %}
 {% set selectedTab = selectedTab ?: 'general' %}
-{% set fullPageForm = true %}
+{# Settings are saved to project config, so they're read-only where admin changes are disallowed, as in Craft's own settings. #}
+{% set readOnly = readOnly ?? not craft.app.config.general.allowAdminChanges %}
+{% set fullPageForm = not readOnly %}
 {% set pageTabs = {
     general: { title: 'General Settings' | t('image-resizer'), url: url('image-resizer/settings') },
     'resize-bulk': { title: 'Resize Bulk' | t('image-resizer'), url: url('image-resizer/settings/resize-bulk') },
 } %}
 {% set pageTitle = pageTabs[selectedTab].title ?? pageTabs[selectedTab].heading ?? null %}
 {% if not pageTitle %}{% exit 404 %}{% endif %}
-{% set pageAction = 'image-resizer/settings/save-settings' %}
-{% set pageUrl = selectedTab == 'general' ? 'image-resizer/settings' : 'image-resizer/settings/' ~ selectedTab %}
+{% set pageAction = readOnly ? false : 'image-resizer/settings/save-settings' %}
+{% set pageUrl = readOnly ? false : (selectedTab == 'general' ? 'image-resizer/settings' : 'image-resizer/settings/' ~ selectedTab) %}
+
+{# Bulk resizing changes assets rather than settings, so only General Settings shows the read-only notice. #}
+{% if readOnly and selectedTab == 'general' and (readOnlyNotice ?? null) %}
+    {% set contentNotice = readOnlyNotice %}
+{% endif %}
 
 {% block settingsContent %}
     {# General Settings maps to the existing resize pane — no new fields. #}
     {% set pane = selectedTab == 'general' ? 'resize' : selectedTab %}
-    {% include 'image-resizer/settings/_panes/' ~ pane ignore missing %}
+
+    {% if readOnly and pane == 'resize' %}
+        {# Dim the disabled fields to match Craft's own read-only settings pages. #}
+        {% css %}
+            .image-resizer-read-only .field > .input { opacity: 0.5; }
+        {% endcss %}
+
+        <fieldset class="image-resizer-read-only" disabled>
+            {% include 'image-resizer/settings/_panes/' ~ pane ignore missing %}
+        </fieldset>
+    {% else %}
+        {% include 'image-resizer/settings/_panes/' ~ pane ignore missing %}
+    {% endif %}
 {% endblock %}

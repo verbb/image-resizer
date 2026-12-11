@@ -10,6 +10,6 @@ Image Resizer's permissions decide who can resize existing images from the Asset
 
 **Clear all resize logs** is nested under **View all resize logs**. **Resize images** also needs Craft's permission to replace files in the asset's volume, and for files uploaded by other people, to replace their files too, because resizing overwrites the original image.
 
-Admins can always do all of this. The plugin settings, including bulk resizing a whole folder, are for admins only.
+Admins can always do all of this. The plugin settings, including bulk resizing a whole folder, are for admins only. Where `allowAdminChanges` is disabled, such as in production, admins can still view the settings without changing them and use **Resize Bulk**.
 
 Resizing replaces the original file and can't be undone, so give **Resize images** to people who look after the asset library, and suggest they [check one image](image-resizer.md#check-one-image-before-a-bulk-resize) before resizing a larger selection.

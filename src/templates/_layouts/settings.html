@@ -5,7 +5,8 @@
 {% import '_includes/forms' as forms %}
 {% import 'image-resizer/_macros' as macros %}
 
-{% requireAdmin %}
+{# Admins only, without requiring admin changes, so the settings can be shown read-only. The requireAdmin tag only accepts that option from Craft 5.6. #}
+{% if not currentUser or not currentUser.admin %}{% exit 403 %}{% endif %}
 
 {% set crumbs = [
     { label: 'Settings' | t('app'), url: url('settings') },
