@@ -47,7 +47,9 @@
 
     {{ forms.textField({
         label: 'Image Width' | t('image-resizer'),
-        instructions: 'The maximum width in pixels allowed for uploaded images.' | t('image-resizer'),
+        instructions: assetSource
+            ? 'The maximum width in pixels allowed for uploaded images. Leave blank to use the all-volume width, or enter 0 for no width limit.' | t('image-resizer')
+            : 'The maximum width in pixels allowed for uploaded images. Leave blank for no width limit.' | t('image-resizer'),
         id: imageWidthName,
         name: imageWidthName,
         value: imageWidthValue,
@@ -57,7 +59,9 @@
 
     {{ forms.textField({
         label: 'Image Height' | t('image-resizer'),
-        instructions: 'The maximum height in pixels allowed for uploaded images.' | t('image-resizer'),
+        instructions: assetSource
+            ? 'The maximum height in pixels allowed for uploaded images. Leave blank to use the all-volume height, or enter 0 for no height limit.' | t('image-resizer')
+            : 'The maximum height in pixels allowed for uploaded images. Leave blank for no height limit.' | t('image-resizer'),
         id: imageHeightName,
         name: imageHeightName,
         value: imageHeightValue,

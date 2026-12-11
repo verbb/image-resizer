@@ -37,18 +37,18 @@ Whether to enable the plugin.
 ::: reference
 ### `imageWidth`
 
-**Type:** `int` · **Default:** `2048`
+**Type:** `int|null` · **Default:** `2048`
 
-The maximum width in pixels allowed for uploaded images.
+The maximum width in pixels allowed for uploaded images. Set it to `null` or `0` for no width limit, so images are only limited by [`imageHeight`](#imageheight).
 :::
 
 
 ::: reference
 ### `imageHeight`
 
-**Type:** `int` · **Default:** `2048`
+**Type:** `int|null` · **Default:** `2048`
 
-The maximum height in pixels allowed for uploaded images.
+The maximum height in pixels allowed for uploaded images. Set it to `null` or `0` for no height limit, so images are only limited by [`imageWidth`](#imagewidth). For example, a 2000 × 8000 image with a 1000-pixel width limit and no height limit is resized to 1000 × 4000.
 :::
 
 
@@ -131,6 +131,8 @@ Craft doesn’t index folders that start with an underscore, so a name such as `
 **Type:** `array` · **Default:** `[]`
 
 Provide `enabled`, `imageWidth`, `imageHeight`, and `imageQuality` as an array, keyed by the volume ID. Ensure that you set `useGlobalSettings` to `false`.
+
+A volume’s `imageWidth` or `imageHeight` that’s blank or `null` uses the top-level value. Set it to `0` for no limit in that dimension on that volume.
 :::
 
 

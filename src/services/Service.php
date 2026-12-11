@@ -102,6 +102,11 @@ class Service extends Component
         // Check if there's a specific setting for the source
         $value = $settings->assetSourceSettings[$sourceId][$setting] ?? null;
 
+        // A volume's blank width or height uses the all-volume value, while 0 removes that limit.
+        if (in_array($setting, ['imageWidth', 'imageHeight'], true) && $value !== null && $value !== '') {
+            return $value;
+        }
+
         // Size and quality fall back to the all-volume setting when a volume leaves them blank, or its settings haven't been saved yet.
         if (in_array($setting, ['imageWidth', 'imageHeight', 'imageQuality'], true)) {
             return $value ?: $settings->$setting;

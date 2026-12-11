@@ -233,12 +233,16 @@ class Resize extends Component
             $imageWidth = ImageResizer::$plugin->getService()->getSettingForAssetSource($asset->getVolumeId(), 'imageWidth');
             $imageHeight = ImageResizer::$plugin->getService()->getSettingForAssetSource($asset->getVolumeId(), 'imageHeight');
 
-            // Allow for overrides passed on-demand
-            $imageWidth = $width ?: $imageWidth;
-            $imageHeight = $height ?: $imageHeight;
+            // Allow for overrides passed on-demand, where 0 removes that limit for this resize.
+            $imageWidth = $width ?? $imageWidth;
+            $imageHeight = $height ?? $imageHeight;
+
+            // A blank or 0 limit leaves that dimension unconstrained, so only the other limit applies.
+            $maxWidth = (int)$imageWidth > 0 ? (int)$imageWidth : null;
+            $maxHeight = (int)$imageHeight > 0 ? (int)$imageHeight : null;
 
             // Calculate the new height and width from the configured bounds while preserving aspect ratio.
-            $needsResize = $image->getWidth() > $imageWidth || $image->getHeight() > $imageHeight;
+            $needsResize = ($maxWidth && $image->getWidth() > $maxWidth) || ($maxHeight && $image->getHeight() > $maxHeight);
 
             if (!$needsResize) {
                 ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'skipped-under-limits', $filename);
@@ -246,9 +250,17 @@ class Resize extends Component
                 return false;
             }
 
-            $widthRatio = ((int)$imageWidth) / ((int)$image->getWidth());
-            $heightRatio = ((int)$imageHeight) / ((int)$image->getHeight());
-            $ratio = min($widthRatio, $heightRatio);
+            $ratios = [];
+
+            if ($maxWidth) {
+                $ratios[] = $maxWidth / ((int)$image->getWidth());
+            }
+
+            if ($maxHeight) {
+                $ratios[] = $maxHeight / ((int)$image->getHeight());
+            }
+
+            $ratio = min($ratios);
             $newWidth = (int)$image->getWidth() * $ratio;
             $newHeight = (int)$image->getHeight() * $ratio;
 

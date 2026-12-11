@@ -199,10 +199,15 @@ class BaseController extends Controller
             return null;
         }
 
+        // 0 removes the limit for that dimension during this resize.
+        if ($value === 0 || $value === '0') {
+            return 0;
+        }
+
         try {
             return $this->_getPositiveInteger($value, $name, self::MAX_RESIZE_DIMENSION);
         } catch (BadRequestHttpException) {
-            throw new BadRequestHttpException("The $name parameter must be between 1 and " . self::MAX_RESIZE_DIMENSION . '.');
+            throw new BadRequestHttpException("The $name parameter must be between 0 and " . self::MAX_RESIZE_DIMENSION . '.');
         }
     }
 

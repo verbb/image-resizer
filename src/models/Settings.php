@@ -11,8 +11,8 @@ class Settings extends Model
 
     public bool $useGlobalSettings = true;
     public bool $enabled = true;
-    public int $imageWidth = 2048;
-    public int $imageHeight = 2048;
+    public ?int $imageWidth = 2048;
+    public ?int $imageHeight = 2048;
     public int $imageQuality = 100;
     public int $maxSourceFileSize = 104857600;
     public int $maxSourceDimension = 25000;

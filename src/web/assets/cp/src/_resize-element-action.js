@@ -92,10 +92,20 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
         }
 
         // Per-volume settings have no single limit to show, so describe each volume's limits instead.
+        // Otherwise, a width or height of 0 means that dimension has no limit.
+        var width = parseInt(settings.width, 10) || 0;
+        var height = parseInt(settings.height, 10) || 0;
+
         if (settings.width === '' && settings.height === '') {
             var summary = Craft.t('image-resizer', 'You are about to resize {desc} to the maximum width and height set for each volume. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription });
+        } else if (width && height) {
+            var summary = Craft.t('image-resizer', 'You are about to resize {desc} to be a maximum of {width}px wide and {height}px high. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription, width: width, height: height });
+        } else if (width) {
+            var summary = Craft.t('image-resizer', 'You are about to resize {desc} to be a maximum of {width}px wide. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription, width: width });
+        } else if (height) {
+            var summary = Craft.t('image-resizer', 'You are about to resize {desc} to be a maximum of {height}px high. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription, height: height });
         } else {
-            var summary = Craft.t('image-resizer', 'You are about to resize {desc} to be a maximum of {width}px wide and {height}px high. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription, width: settings.width, height: settings.height });
+            var summary = Craft.t('image-resizer', 'You are about to resize {desc}, but no width or height limit is set. Set the limits below for on-demand resizing.', { desc: actionDescription });
         }
 
         var bodyHtml = '<div class="body">' +
@@ -107,6 +117,7 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
 
                         '<input class="text" type="text" id="settings-imageWidth" size="10" name="settings[imageWidth]" value="' + settings.width + '" autocomplete="off"> ' + Craft.t('image-resizer', 'width') + ' &nbsp;&nbsp;' +
                         '<input class="text" type="text" id="settings-imageHeight" size="10" name="settings[imageHeight]" value="' + settings.height + '" autocomplete="off"> ' + Craft.t('image-resizer', 'height') +
+                        '<p class="light">' + Craft.t('image-resizer', 'Enter 0 for no limit in that dimension.') + '</p>' +
 
                         subfoldersHtml +
 

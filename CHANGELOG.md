@@ -6,6 +6,11 @@
 - Added read-only plugin settings for admins when `allowAdminChanges` is disabled, including access to Resize Bulk. ([#90](https://github.com/verbb/image-resizer/issues/90), [#57](https://github.com/verbb/image-resizer/issues/57))
 - Added an “Include subfolders” option when bulk resizing a folder, to resize images in all of its subfolders as well ([#84](https://github.com/verbb/image-resizer/issues/84)).
 - Added the “Originals Folder” setting (`originalsFolder`) to choose where non-destructive resizing saves original images. Folders that start with an underscore, such as `_originals`, stay out of Assets. ([#61](https://github.com/verbb/image-resizer/issues/61))
+- Added the ability to leave the image width or height blank for no limit in that dimension, so long images can be limited by width alone. Per-volume settings use `0` for no limit, as a blank value still uses the all-volume setting ([#56](https://github.com/verbb/image-resizer/issues/56)).
+- Added support for entering `0` as the width or height when resizing images on demand, for no limit in that dimension ([#56](https://github.com/verbb/image-resizer/issues/56)).
+
+### Changed
+- A width or height of `0` now means no limit in that dimension. Before, a volume set to `0` used the all-volume limit, and an all-volume width or height saved as `0` or blank stopped uploads being resized while still re-saving them. Check any volume or global setting of `0` after updating ([#56](https://github.com/verbb/image-resizer/issues/56)).
 
 ### Fixed
 - Fixed animated GIFs being resized, which could fail the upload or drop the animation. Animated GIFs are now skipped. ([#86](https://github.com/verbb/image-resizer/issues/86))
