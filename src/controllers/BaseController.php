@@ -42,6 +42,7 @@ class BaseController extends Controller
         $assetIds = $this->request->getBodyParam('assetIds');
         $assetFolderId = $this->request->getBodyParam('assetFolderId');
         $bulkResize = $this->_getBooleanBodyParam('bulkResize', false);
+        $includeSubfolders = $this->_getBooleanBodyParam('includeSubfolders', false);
         $imageWidth = $this->_getResizeDimension('imageWidth');
         $imageHeight = $this->_getResizeDimension('imageHeight');
         $taskId = $this->_getTaskId();
@@ -61,10 +62,15 @@ class BaseController extends Controller
             $assets = Asset::find()
                 ->limit(null)
                 ->folderId($folder->id)
+                ->includeSubfolders($includeSubfolders)
                 ->all();
         } else {
             if ($assetFolderId !== null) {
                 throw new BadRequestHttpException('An asset folder requires a folder resize.');
+            }
+
+            if ($includeSubfolders) {
+                throw new BadRequestHttpException('Including subfolders requires a folder resize.');
             }
 
             $assetIds = $this->_getAssetIds($assetIds);

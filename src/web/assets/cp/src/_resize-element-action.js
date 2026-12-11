@@ -78,8 +78,15 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
         this.$footer = $('<div class="footer"/>').appendTo(this.$container);
 
         // Handle case for bulk-resize
+        var subfoldersHtml = '';
+
         if (settings.bulkResize) {
             var actionDescription = '<strong>all images in ' + settings.assetFolderName + '</strong>';
+
+            subfoldersHtml = '<p>' +
+                '<input class="checkbox" type="checkbox" id="settings-includeSubfolders">' +
+                '<label for="settings-includeSubfolders">' + Craft.t('image-resizer', 'Include subfolders') + '</label>' +
+            '</p>';
         } else {
             var actionDescription = '<strong>' + $selectedItems.length + '</strong> image' + plural;
         }
@@ -93,6 +100,8 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
 
                         '<input class="text" type="text" id="settings-imageWidth" size="10" name="settings[imageWidth]" value="' + settings.width + '" autocomplete="off"> ' + Craft.t('image-resizer', 'width') + ' &nbsp;&nbsp;' +
                         '<input class="text" type="text" id="settings-imageHeight" size="10" name="settings[imageHeight]" value="' + settings.height + '" autocomplete="off"> ' + Craft.t('image-resizer', 'height') +
+
+                        subfoldersHtml +
 
                         '<p><strong>' + Craft.t('image-resizer', 'Caution') + ':</strong> ' + Craft.t('image-resizer', 'This operation permanently alters your images.') + '</p>' +
                     '</div>' +
@@ -145,6 +154,7 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
                 taskId: taskId,
                 bulkResize: this.settings.bulkResize,
                 assetFolderId: this.settings.assetFolderId,
+                includeSubfolders: this.$body.find('#settings-includeSubfolders').prop('checked'),
                 imageWidth: imageWidth,
                 imageHeight: imageHeight,
             }

@@ -29,6 +29,7 @@ return [
   'Image Resizer' => 'Image Resizer',
   'Image Resizer will save a pre-resize copy in an `originals` folder. Upload backups follow Craft’s configured image sanitization and metadata settings.' => 'Image Resizer will save a pre-resize copy in an `originals` folder. Upload backups follow Craft’s configured image sanitization and metadata settings.',
   'Image Width' => 'Image Width',
+  'Include subfolders' => 'Include subfolders',
   'Logs' => 'Logs',
   'Manage Resize for All Volumes' => 'Manage Resize for All Volumes',
   'No asset volumes' => 'No asset volumes',
