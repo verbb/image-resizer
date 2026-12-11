@@ -68,6 +68,7 @@ return [
   'Whether uploaded images should be automatically resized. This does not effect batch processing.' => 'Whether uploaded images should be automatically resized. This does not effect batch processing.',
   'Whether you want to manage image resize settings for all asset volumes, or manage them individually for each volume.' => 'Whether you want to manage image resize settings for all asset volumes, or manage them individually for each volume.',
   'width' => 'width',
+  'You are about to resize {desc} to the maximum width and height set for each volume. Alternatively, set the width and height limits below for on-demand resizing.' => 'You are about to resize {desc} to the maximum width and height set for each volume. Alternatively, set the width and height limits below for on-demand resizing.',
   'You are about to resize {desc} to be a maximum of {width}px wide and {height}px high. Alternatively, set the width and height limits below for on-demand resizing.' => 'You are about to resize {desc} to be a maximum of {width}px wide and {height}px high. Alternatively, set the width and height limits below for on-demand resizing.',
   '“{label}” Asset Volume Settings' => '“{label}” Asset Volume Settings',
 ];

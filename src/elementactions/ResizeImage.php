@@ -28,8 +28,10 @@ class ResizeImage extends ElementAction
     {
         /* @var Settings $settings */
         $settings = ImageResizer::$plugin->getSettings();
-        $imageWidth = $settings->imageWidth;
-        $imageHeight = $settings->imageHeight;
+
+        // With per-volume settings there's no single limit to show, so the modal starts blank and each image uses its own volume's settings.
+        $imageWidth = $settings->useGlobalSettings ? $settings->imageWidth : '';
+        $imageHeight = $settings->useGlobalSettings ? $settings->imageHeight : '';
         $type = Json::encode(static::class);
         $canViewLogs = Json::encode(Craft::$app->getUser()->checkPermission('imageResizer-viewLogs'));
 

@@ -10,6 +10,7 @@
 ### Fixed
 - Fixed animated GIFs being resized, which could fail the upload or drop the animation. Animated GIFs are now skipped. ([#86](https://github.com/verbb/image-resizer/issues/86))
 - Fixed GIFs being resized when Craft’s `transformGifs` config setting is disabled. ([#86](https://github.com/verbb/image-resizer/issues/86))
+- Fixed the “Resize image” element action and bulk resizing using the all-volume width and height instead of each volume’s own settings ([#72](https://github.com/verbb/image-resizer/issues/72)).
 
 ## 4.0.21 - 2026-11-24
 

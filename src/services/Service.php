@@ -100,24 +100,14 @@ class Service extends Component
         }
 
         // Check if there's a specific setting for the source
-        $sourceSettings = $settings->assetSourceSettings[$sourceId] ?? [];
+        $value = $settings->assetSourceSettings[$sourceId][$setting] ?? null;
 
-        if (array_key_exists($setting, $sourceSettings)) {
-            $fallback = null;
-
-            // Some settings should fallback to the all-asset setting when empty, because of how the UI works
-            if ($setting === 'imageWidth') {
-                $fallback = $settings->imageWidth;
-            } elseif ($setting === 'imageHeight') {
-                $fallback = $settings->imageHeight;
-            } elseif ($setting === 'imageQuality') {
-                $fallback = $settings->imageQuality;
-            }
-
-            return $sourceSettings[$setting] ?: $fallback;
+        // Size and quality fall back to the all-volume setting when a volume leaves them blank, or its settings haven't been saved yet.
+        if (in_array($setting, ['imageWidth', 'imageHeight', 'imageQuality'], true)) {
+            return $value ?: $settings->$setting;
         }
 
-        return null;
+        return $value ?: null;
     }
 
     /**
@@ -221,12 +211,15 @@ class Service extends Component
         switch ($orientation) {
             case ImageHelper::EXIF_IFD0_ROTATE_180:
                 $degrees = 180;
+
                 break;
             case ImageHelper::EXIF_IFD0_ROTATE_90:
                 $degrees = 90;
+
                 break;
             case ImageHelper::EXIF_IFD0_ROTATE_270:
                 $degrees = 270;
+
                 break;
         }
 

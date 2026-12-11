@@ -91,12 +91,19 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
             var actionDescription = '<strong>' + $selectedItems.length + '</strong> image' + plural;
         }
 
+        // Per-volume settings have no single limit to show, so describe each volume's limits instead.
+        if (settings.width === '' && settings.height === '') {
+            var summary = Craft.t('image-resizer', 'You are about to resize {desc} to the maximum width and height set for each volume. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription });
+        } else {
+            var summary = Craft.t('image-resizer', 'You are about to resize {desc} to be a maximum of {width}px wide and {height}px high. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription, width: settings.width, height: settings.height });
+        }
+
         var bodyHtml = '<div class="body">' +
             '<div class="modal-content">' +
                 '<div class="modal-main">' +
                     '<div class="modal-elements">' +
                         '<h1>' + Craft.t('image-resizer', 'Resize Images') + '</h1>' +
-                        '<p>' + Craft.t('image-resizer', 'You are about to resize {desc} to be a maximum of {width}px wide and {height}px high. Alternatively, set the width and height limits below for on-demand resizing.', { desc: actionDescription, width: settings.width, height: settings.height }) + '</p>' +
+                        '<p>' + summary + '</p>' +
 
                         '<input class="text" type="text" id="settings-imageWidth" size="10" name="settings[imageWidth]" value="' + settings.width + '" autocomplete="off"> ' + Craft.t('image-resizer', 'width') + ' &nbsp;&nbsp;' +
                         '<input class="text" type="text" id="settings-imageHeight" size="10" name="settings[imageHeight]" value="' + settings.height + '" autocomplete="off"> ' + Craft.t('image-resizer', 'height') +
@@ -155,16 +162,18 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
                 bulkResize: this.settings.bulkResize,
                 assetFolderId: this.settings.assetFolderId,
                 includeSubfolders: this.$body.find('#settings-includeSubfolders').prop('checked'),
-                imageWidth: imageWidth,
-                imageHeight: imageHeight,
             }
         } else {
             var data = {
                 taskId: taskId,
                 assetIds: dataIds,
-                imageWidth: imageWidth,
-                imageHeight: imageHeight,
             }
+        }
+
+        // Untouched limits are left out so each image uses its own volume's settings.
+        if (imageWidth !== String(this.settings.width) || imageHeight !== String(this.settings.height)) {
+            data.imageWidth = imageWidth;
+            data.imageHeight = imageHeight;
         }
 
         // Trigger the task creation

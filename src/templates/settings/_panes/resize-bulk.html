@@ -34,6 +34,6 @@
 {% endif %}
 
 {% js %}
-    new Craft.ImageResizer.BulkResizeAssetFolder('{{ settings.imageWidth }}', '{{ settings.imageHeight }}', {{ currentUser.can('imageResizer-viewLogs') | json_encode | raw }});
+    new Craft.ImageResizer.BulkResizeAssetFolder('{{ settings.useGlobalSettings ? settings.imageWidth }}', '{{ settings.useGlobalSettings ? settings.imageHeight }}', {{ currentUser.can('imageResizer-viewLogs') | json_encode | raw }});
     new Craft.TabsManager();
 {% endjs %}

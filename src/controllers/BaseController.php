@@ -188,9 +188,16 @@ class BaseController extends Controller
         return $integer;
     }
 
-    private function _getResizeDimension(string $name): int
+    /**
+     * A dimension left out of the request uses each asset's own volume settings.
+     */
+    private function _getResizeDimension(string $name): ?int
     {
-        $value = $this->request->getRequiredBodyParam($name);
+        $value = $this->request->getBodyParam($name);
+
+        if ($value === null) {
+            return null;
+        }
 
         try {
             return $this->_getPositiveInteger($value, $name, self::MAX_RESIZE_DIMENSION);
