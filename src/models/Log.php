@@ -33,6 +33,8 @@ class Log extends Model
     {
         return match ($this->handle) {
             'success' => Craft::t('image-resizer', 'Resized successfully.'),
+            'skipped-animated-gif' => Craft::t('image-resizer', 'Animated GIFs are not resized.'),
+            'skipped-gif-disabled' => Craft::t('image-resizer', 'GIFs are not resized while the transformGifs config setting is disabled.'),
             'skipped-larger-result' => Craft::t('image-resizer', 'Resizing would result in a larger file size.'),
             'skipped-non-image' => Craft::t('image-resizer', 'Image cannot be resized (not manipulatable).'),
             'skipped-source-limits' => Craft::t('image-resizer', 'Image exceeds the configured source safety limits.'),

@@ -3,6 +3,7 @@
 return [
   'Add an asset volume' => 'Add an asset volume',
   'All Asset Volume Settings' => 'All Asset Volume Settings',
+  'Animated GIFs are not resized.' => 'Animated GIFs are not resized.',
   'Bulk Resize' => 'Bulk Resize',
   'Bulk resizing works through the folders in your asset volumes, so add a volume first.' => 'Bulk resizing works through the folders in your asset volumes, so add a volume first.',
   'Cancel' => 'Cancel',
@@ -17,6 +18,7 @@ return [
   'Error.' => 'Error.',
   'Filename' => 'Filename',
   'For any Asset folder below, click on Bulk Resize to automatically resize all assets within.' => 'For any Asset folder below, click on Bulk Resize to automatically resize all assets within.',
+  'GIFs are not resized while the transformGifs config setting is disabled.' => 'GIFs are not resized while the transformGifs config setting is disabled.',
   'height' => 'height',
   'If the resizing process results in a larger image that the previous, do not replace with larger file.' => 'If the resizing process results in a larger image that the previous, do not replace with larger file.',
   'Image already under maximum width/height.' => 'Image already under maximum width/height.',

@@ -67,6 +67,15 @@ class Resize extends Component
             return false;
         }
 
+        $isGif = strtolower($extension) === 'gif';
+
+        // Match Craft, which leaves GIFs untouched when `transformGifs` is disabled.
+        if ($isGif && !Craft::$app->getConfig()->getGeneral()->transformGifs) {
+            ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'skipped-gif-disabled', $filename);
+
+            return false;
+        }
+
         $isUploadOperation = in_array($asset->getScenario(), [Asset::SCENARIO_CREATE, Asset::SCENARIO_REPLACE], true);
         $hasLocalUploadSource = $isUploadOperation && $asset->tempFilePath === $path && is_file($path);
         $isLocalVolume = $volume->getFs() instanceof LocalFsInterface;
@@ -148,6 +157,14 @@ class Resize extends Component
                     'size' => $originalSize,
                     'limit' => $settings->maxSourceFileSize,
                 ]);
+
+                return false;
+            }
+
+            // Imagick resizes animated GIFs frame by frame, which can exhaust memory or time during the
+            // save, and GD keeps only the first frame, which drops the animation.
+            if ($isGif && $this->_isAnimatedGif($path)) {
+                ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'skipped-animated-gif', $filename);
 
                 return false;
             }
@@ -446,6 +463,94 @@ class Resize extends Component
         }
 
         return [$width, $height];
+    }
+
+    /**
+     * Whether a GIF holds more than one frame, read from its block structure without decoding it.
+     * Malformed or truncated files report false and are left to the decoder as before.
+     */
+    private function _isAnimatedGif(string $path): bool
+    {
+        $stream = @fopen($path, 'rb');
+
+        if ($stream === false) {
+            return false;
+        }
+
+        try {
+            // Header and logical screen descriptor.
+            $header = fread($stream, 13);
+
+            if ($header === false || strlen($header) < 13 || !str_starts_with($header, 'GIF')) {
+                return false;
+            }
+
+            $this->_skipGifColorTable($stream, ord($header[10]));
+
+            $frames = 0;
+
+            while (($introducer = fgetc($stream)) !== false) {
+                if ($introducer === "\x2C") {
+                    // Image descriptor, one per frame.
+                    if (++$frames > 1) {
+                        return true;
+                    }
+
+                    $descriptor = fread($stream, 9);
+
+                    if ($descriptor === false || strlen($descriptor) < 9) {
+                        return false;
+                    }
+
+                    $this->_skipGifColorTable($stream, ord($descriptor[8]));
+
+                    // LZW minimum code size, followed by the image data sub-blocks.
+                    fgetc($stream);
+                } elseif ($introducer === "\x21") {
+                    // Extension label, followed by the extension's sub-blocks.
+                    fgetc($stream);
+                } else {
+                    // Trailer, or an unexpected byte in a malformed file.
+                    return false;
+                }
+
+                if (!$this->_skipGifSubBlocks($stream)) {
+                    return false;
+                }
+            }
+        } finally {
+            fclose($stream);
+        }
+
+        return false;
+    }
+
+    /**
+     * Skip the color table that follows a GIF descriptor when its packed flags declare one.
+     */
+    private function _skipGifColorTable($stream, int $flags): void
+    {
+        if ($flags & 0x80) {
+            fseek($stream, 3 * (2 << ($flags & 0x07)), SEEK_CUR);
+        }
+    }
+
+    /**
+     * Skip a GIF sub-block chain, returning false if the file ends before its terminator.
+     */
+    private function _skipGifSubBlocks($stream): bool
+    {
+        while (($size = fgetc($stream)) !== false) {
+            $size = ord($size);
+
+            if ($size === 0) {
+                return true;
+            }
+
+            fseek($stream, $size, SEEK_CUR);
+        }
+
+        return false;
     }
 
     /**
