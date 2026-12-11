@@ -19,6 +19,7 @@
 - Fixed the “Resize image” element action and bulk resizing using the all-volume width and height instead of each volume’s own settings. ([#72](https://github.com/verbb/image-resizer/issues/72))
 - Fixed people who aren’t admins being unable to open the resize logs, even with the “View all resize logs” permission. Give them the new “Access Image Resizer” permission as well.
 - Fixed the Logs page showing a Settings tab to people who aren’t admins.
+- Fixed the resize summary sometimes showing the wrong counts, or showing twice, when the queue had other jobs or a resize took a while.
 
 ## 4.0.21 - 2026-11-24
 

@@ -189,8 +189,8 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
 
         // Trigger the task creation
         Craft.sendActionRequest('POST', 'image-resizer/base/resize-element-action', { data })
-            .then(() => {
-                new Craft.ImageResizer.ResizeTaskProgress(this, taskId, function() {
+            .then((response) => {
+                new Craft.ImageResizer.ResizeTaskProgress(this, taskId, response.data.jobId, function() {
                     modal.$footerSpinner.addClass('hidden');
 
                     modal.$closeBtn.removeClass('hidden');
@@ -232,99 +232,70 @@ Craft.ImageResizer.ResizeModal = Garnish.Modal.extend({
 Craft.ImageResizer.ResizeTaskProgress = Garnish.Base.extend({
     modal: null,
     taskId: null,
-
-    tasksById: null,
-    completedTasks: null,
+    jobId: null,
+    task: null,
     updateTasksTimeout: null,
 
     completed: false,
 
     callback: null,
 
-    init: function(modal, taskId, callback) {
+    init: function(modal, taskId, jobId, callback) {
         this.modal = modal;
         this.taskId = taskId;
+        this.jobId = jobId;
         this.callback = callback;
-        this.tasksById = {};
-        this.completedTasks = [];
 
-        // Force the tasks icon to run
+        // Trigger running the queue from JS, so as not to lock the browser session
         setTimeout($.proxy(function() {
-            // Trigger running the task - from JS so as not to lock the browser session
             Craft.sendActionRequest('POST', 'queue/run');
-
         }, this), 500);
 
-        // Force the tasks icon to run
         setTimeout($.proxy(function() {
             this.updateTasks();
         }, this), 1500);
-	},
+    },
 
     updateTasks: function() {
-        this.completed = false;
-
         Craft.sendActionRequest('POST', 'queue/get-job-info?dontExtendSession=1')
             .then((response) => {
-                console.log(response)
-                this.showTaskInfo(response.data.jobs[0]);
+                // Only follow this resize's own job. Other jobs can be ahead of it in the queue.
+                var jobs = response.data.jobs || [];
+                var taskInfo = null;
+
+                for (var i = 0; i < jobs.length; i++) {
+                    if (this.jobId !== null && this.jobId !== undefined && String(jobs[i].id) === String(this.jobId)) {
+                        taskInfo = jobs[i];
+                        break;
+                    }
+                }
+
+                this.showTaskInfo(taskInfo);
             });
     },
 
     showTaskInfo: function(taskInfo) {
-        // First remove any tasks that have completed
-        var newTaskIds = [];
-
-        if (taskInfo) {
-            newTaskIds.push(taskInfo.id);
-        } else {
-            // Likely too fast for Craft to register this was even a task!
-            var progressTask = new Craft.ImageResizer.ResizeTaskProgress.Task(this.modal, this.taskId, taskInfo);
-            progressTask.complete();
-
-            this.completed = true;
-            this.callback();
+        if (!this.task) {
+            this.task = new Craft.ImageResizer.ResizeTaskProgress.Task(this.modal, this.taskId, taskInfo);
+        } else if (taskInfo) {
+            this.task.updateStatus(taskInfo);
         }
 
-        for (var id in this.tasksById) {
-            if (!Craft.inArray(id, newTaskIds)) {
-                this.tasksById[id].complete();
-                this.completedTasks.push(this.tasksById[id]);
-                delete this.tasksById[id];
-            }
+        // 1 = waiting, 2 = reserved, 3 = done, 4 = failed
+        if (taskInfo && (taskInfo.status == 1 || taskInfo.status == 2)) {
+            this.updateTasksTimeout = setTimeout($.proxy(this, 'updateTasks'), 500);
+
+            return;
         }
 
-        // Now display the tasks that are still around
-        if (taskInfo) {
-            var anyTasksRunning = false,
-                anyTasksFailed = false;
-
-            // 1 = waiting, 2 = reserved, 3 = done, 4 = failed
-            if (!anyTasksRunning && (taskInfo.status == 1 || taskInfo.status == 2)) {
-                anyTasksRunning = true;
-            } else if (!anyTasksFailed && taskInfo.status == 4) {
-                anyTasksFailed = true;
-            }
-
-            if (this.tasksById[taskInfo.id]) {
-                this.tasksById[taskInfo.id].updateStatus(taskInfo);
-            } else {
-                this.tasksById[taskInfo.id] = new Craft.ImageResizer.ResizeTaskProgress.Task(this.modal, this.taskId, taskInfo);
-            }
-
-            if (anyTasksRunning) {
-                this.updateTasksTimeout = setTimeout($.proxy(this, 'updateTasks'), 500);
-            } else {
-                this.completed = true;
-
-                this.callback();
-            }
-        } else {
-            this.completed = true;
-
-            this.callback();
+        // The job has left the queue (or finished), so its summary is complete. A failed job shows its own message.
+        if (!taskInfo || taskInfo.status != 4) {
+            this.task.complete();
         }
-    }
+
+        this.completed = true;
+        this.callback();
+    },
 });
 
 Craft.ImageResizer.ResizeTaskProgress.Task = Garnish.Base.extend({

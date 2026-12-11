@@ -101,7 +101,7 @@ class BaseController extends Controller
 
         ImageResizer::$plugin->getLogs()->initializeTaskSummary($taskId);
 
-        Craft::$app->getQueue()->push(new ImageResize([
+        $jobId = Craft::$app->getQueue()->push(new ImageResize([
             'description' => 'Resizing images',
             'taskId' => $taskId,
             'assetIds' => $assetIds,
@@ -109,7 +109,8 @@ class BaseController extends Controller
             'imageHeight' => $imageHeight,
         ]));
 
-        return $this->asJson(['success' => true]);
+        // The modal follows this job's progress, rather than whichever job is first in the queue.
+        return $this->asJson(['success' => true, 'jobId' => $jobId]);
     }
 
     /**
