@@ -14,7 +14,7 @@ Resizing permanently replaces the original file unless [`nonDestructiveResize`](
 | Option | Description | Default |
 | --- | --- | --- |
 | `--folder-id` | A comma-separated list of folder IDs to resize. Only the images directly in each folder are included, not its subfolders. | |
-| `--volume` | A comma-separated list of volume handles to resize. Every folder in each volume is included. | |
+| `--volume` | A comma-separated list of volume handles to resize. Every folder in each volume is included, apart from images in the originals folder when `nonDestructiveResize` is on. | |
 
 ```shell
 php craft image-resizer/resize/bulk --volume=images

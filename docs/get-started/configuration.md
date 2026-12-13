@@ -112,7 +112,11 @@ Whether to skip resulting larger images.
 
 Whether to save a pre-resize copy in the [`originalsFolder`](#originalsfolder). Upload backups follow Craft’s configured image sanitisation and metadata settings.
 
-If the copy can’t be saved, the image is still resized and the error is added to the logs. No copy is saved when the folder already has one with the same file name, such as from an image in another folder, so give images unique file names if you need to keep every original.
+If the copy can’t be saved, the image is still resized and the error is added to the logs.
+
+Copies keep the image’s file name. When the folder already has a different image with that name, such as from an image in another folder, the new copy gets a short code added to its name, such as `photo_3f9a2c1b7d04.jpg`. Resizing an image again keeps the copy saved the first time. If other images share its name, the version it was resized from is kept as well, because the existing copy could belong to any of them.
+
+Images in the originals folder aren’t resized while this setting is on, even when you bulk resize the whole volume.
 :::
 
 
@@ -123,7 +127,7 @@ If the copy can’t be saved, the image is still resized and the error is added 
 
 The folder in each volume where [`nonDestructiveResize`](#nondestructiveresize) saves pre-resize copies. Use a path relative to the volume, such as `_originals` or `backups/originals`, without `..` or a leading slash.
 
-Craft doesn’t index folders that start with an underscore, so a name such as `_originals` keeps the copies on the file system but out of the Assets index. Changing the folder only affects new copies, so any copies in the previous folder stay where they are.
+Craft doesn’t index folders that start with an underscore, so a name such as `_originals` keeps the copies on the file system but out of the Assets index. Changing the folder only affects new copies, so any copies in the previous folder stay where they are. The previous folder is then treated like any other, so leave it out when you bulk resize.
 :::
 
 

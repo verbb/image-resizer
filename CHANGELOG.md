@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed originals not being saved for images with the same file name as another image in the volume, when `nonDestructiveResize` is on. The extra original is saved with a short code added to its file name.
+- Fixed bulk resizing a volume also resizing the saved originals, when `nonDestructiveResize` is on.
+
 ## 4.1.0 - 2026-12-11
 
 ### Added

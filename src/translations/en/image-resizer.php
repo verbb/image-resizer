@@ -32,6 +32,7 @@ return [
   'Image Height' => 'Image Height',
   'Image Resizer' => 'Image Resizer',
   'Image Width' => 'Image Width',
+  'Images in the Originals Folder are not resized.' => 'Images in the Originals Folder are not resized.',
   'Include subfolders' => 'Include subfolders',
   'Logs' => 'Logs',
   'Manage Resize for All Volumes' => 'Manage Resize for All Volumes',

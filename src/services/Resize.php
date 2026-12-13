@@ -11,8 +11,10 @@ use craft\base\LocalFsInterface;
 use craft\elements\Asset;
 use craft\helpers\App;
 use craft\helpers\Assets as AssetsHelper;
+use craft\helpers\Db;
 use craft\helpers\Image as ImageHelper;
 use craft\models\Volume;
+use craft\models\VolumeFolder;
 
 use DateTime;
 use Exception;
@@ -50,6 +52,13 @@ class Resize extends Component
 
         /* @var Settings $settings */
         $settings = ImageResizer::$plugin->getSettings();
+
+        // Originals are the only full-size copies, so a bulk resize of their volume must leave them alone.
+        if ($settings->nonDestructiveResize && $this->_isInOriginalsFolder($asset, $settings)) {
+            ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'skipped-original', $filename);
+
+            return false;
+        }
 
         // Prefer the supplied filename/asset extension over the temp path. Upload temp files (and some
         // remote FS cache paths) can be extensionless or use uniqid entropy as a fake extension
@@ -310,25 +319,25 @@ class Resize extends Component
                         $volume->createDirectory($folderPath);
                     }
 
-                    $filePath = $folderPath . $filename;
+                    $backupPath = $workingPath;
+                    $managedBackupPath = null;
+                    $stream = null;
 
-                    if (!$volume->fileExists($filePath)) {
-                        $backupPath = $workingPath;
-                        $managedBackupPath = null;
-                        $stream = null;
+                    try {
+                        if ($this->_shouldSanitizeUploadBackup($asset)) {
+                            $managedBackupPath = AssetsHelper::tempFilePath($extension);
 
-                        try {
-                            if ($this->_shouldSanitizeUploadBackup($asset)) {
-                                $managedBackupPath = AssetsHelper::tempFilePath($extension);
-
-                                if (!@copy($workingPath, $managedBackupPath)) {
-                                    throw new Exception('Unable to copy image for non-destructive backup cleaning.');
-                                }
-
-                                ImageHelper::cleanImageByPath($managedBackupPath);
-                                $backupPath = $managedBackupPath;
+                            if (!@copy($workingPath, $managedBackupPath)) {
+                                throw new Exception('Unable to copy image for non-destructive backup cleaning.');
                             }
 
+                            ImageHelper::cleanImageByPath($managedBackupPath);
+                            $backupPath = $managedBackupPath;
+                        }
+
+                        $filePath = $this->_getOriginalFilePath($volume, $asset, $folderPath, $filename, $backupPath);
+
+                        if ($filePath !== null) {
                             $stream = @fopen($backupPath, 'rb');
 
                             if ($stream === false) {
@@ -336,28 +345,28 @@ class Resize extends Component
                             }
 
                             $volume->writeFileFromStream($filePath, $stream, []);
-                        } finally {
-                            if (is_resource($stream)) {
-                                fclose($stream);
-                            }
-
-                            if ($managedBackupPath && is_file($managedBackupPath)) {
-                                @unlink($managedBackupPath);
-                            }
+                        }
+                    } finally {
+                        if (is_resource($stream)) {
+                            fclose($stream);
                         }
 
-                        // Craft never indexes folders that start with an underscore, so backups saved there stay out of Assets.
-                        if ($this->_isIndexableFolder($folderPath)) {
-                            try {
-                                $session = $assetIndexer->createIndexingSession([$volume]);
-                                $assetIndexer->indexFile($volume, $filePath, $session->id);
-                                $assetIndexer->stopIndexingSession($session);
-                            } catch (Exception $indexException) {
-                                ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'error', $filename, [
-                                    'message' => 'Saved originals backup, but failed to index it: ' . $indexException->getMessage(),
-                                    'path' => $filePath,
-                                ]);
-                            }
+                        if ($managedBackupPath && is_file($managedBackupPath)) {
+                            @unlink($managedBackupPath);
+                        }
+                    }
+
+                    // Craft never indexes folders that start with an underscore, so backups saved there stay out of Assets.
+                    if ($filePath !== null && $this->_isIndexableFolder($folderPath)) {
+                        try {
+                            $session = $assetIndexer->createIndexingSession([$volume]);
+                            $assetIndexer->indexFile($volume, $filePath, $session->id);
+                            $assetIndexer->stopIndexingSession($session);
+                        } catch (Exception $indexException) {
+                            ImageResizer::$plugin->getLogs()->resizeLog($taskId, 'error', $filename, [
+                                'message' => 'Saved originals backup, but failed to index it: ' . $indexException->getMessage(),
+                                'path' => $filePath,
+                            ]);
                         }
                     }
                 } catch (Throwable $backupException) {
@@ -665,6 +674,93 @@ class Resize extends Component
             !Craft::$app->getRequest()->getIsCpRequest() ||
             Craft::$app->getConfig()->getGeneral()->sanitizeCpImageUploads
         );
+    }
+
+    private function _isInOriginalsFolder(Asset $asset, Settings $settings): bool
+    {
+        $originalsPath = $settings->getOriginalsFolderPath();
+
+        if ($originalsPath === null) {
+            return false;
+        }
+
+        // Uploads aren't in their folder yet
+        if ($asset->newLocation) {
+            [$folderId] = AssetsHelper::parseFileLocation($asset->newLocation);
+        } else {
+            $folderId = $asset->folderId;
+        }
+
+        $folder = $folderId ? Craft::$app->getAssets()->getFolderById((int)$folderId) : null;
+
+        return $folder && str_starts_with((string)$folder->path, $originalsPath);
+    }
+
+    /**
+     * Returns where to save an image's original, or `null` when it already has one.
+     */
+    private function _getOriginalFilePath(Volume $volume, Asset $asset, string $folderPath, string $filename, string $backupPath): ?string
+    {
+        $filePath = $folderPath . $filename;
+
+        if (!$volume->fileExists($filePath)) {
+            return $filePath;
+        }
+
+        if ($this->_isSameFile($volume, $filePath, $backupPath)) {
+            return null;
+        }
+
+        // An image that's resized again is no longer the original, so keep the copy it already has. An upload is always
+        // a new image, and when other images share the file name, the existing copy could belong to any of them.
+        $isUpload = in_array($asset->getScenario(), [Asset::SCENARIO_CREATE, Asset::SCENARIO_REPLACE], true);
+
+        if (!$isUpload && !$this->_hasSharedFilename($asset, $folderPath)) {
+            return null;
+        }
+
+        // Name the copy after its contents, so saving the same image again finds the existing copy.
+        $extension = pathinfo($filename, PATHINFO_EXTENSION);
+        $filePath = $folderPath . pathinfo($filename, PATHINFO_FILENAME) . '_' . substr(sha1_file($backupPath), 0, 12) . ($extension !== '' ? '.' . $extension : '');
+
+        return $volume->fileExists($filePath) ? null : $filePath;
+    }
+
+    private function _isSameFile(Volume $volume, string $filePath, string $localPath): bool
+    {
+        // Comparing sizes first avoids downloading most files from remote volumes.
+        if ($volume->getFileSize($filePath) !== filesize($localPath)) {
+            return false;
+        }
+
+        $stream = $volume->getFileStream($filePath);
+
+        try {
+            $hash = hash_init('sha1');
+            hash_update_stream($hash, $stream);
+
+            return hash_final($hash) === sha1_file($localPath);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+    }
+
+    private function _hasSharedFilename(Asset $asset, string $folderPath): bool
+    {
+        // Saved originals are assets too, and deleted images may have left their original behind.
+        $folders = Craft::$app->getAssets()->findFolders(['volumeId' => $asset->getVolumeId(), 'path' => Db::escapeParam($folderPath)]);
+
+        return Asset::find()
+            ->volumeId($asset->getVolumeId())
+            ->filename(Db::escapeParam($asset->getFilename()))
+            ->id(['not', $asset->id])
+            ->folderId($folders ? ['not', ...array_map(static fn(VolumeFolder $folder) => $folder->id, array_values($folders))] : null)
+            ->site('*')
+            ->status(null)
+            ->trashed(null)
+            ->exists();
     }
 
     /**
