@@ -111,6 +111,8 @@ Whether to skip resulting larger images.
 **Type:** `bool` · **Default:** `false`
 
 Whether to save a pre-resize copy in the [`originalsFolder`](#originalsfolder). Upload backups follow Craft’s configured image sanitisation and metadata settings.
+
+If the copy can’t be saved, the image is still resized and the error is added to the logs. No copy is saved when the folder already has one with the same file name, such as from an image in another folder, so give images unique file names if you need to keep every original.
 :::
 
 
