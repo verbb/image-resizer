@@ -30,7 +30,7 @@ Whether to use the "global" top-level settings, or per-asset source.
 
 **Type:** `bool` · **Default:** `true`
 
-Whether to enable the plugin.
+Whether to resize images automatically when they’re uploaded. Turning this off doesn’t affect the **Resize image** action, bulk resizing or the console command.
 :::
 
 
@@ -57,7 +57,7 @@ The maximum height in pixels allowed for uploaded images. Set it to `null` or `0
 
 **Type:** `int` · **Default:** `100`
 
-=> Enter a value from 0-100 for resized image quality.
+The quality of resized images, from 1 to 100. Set it to `0` to use Craft’s `defaultImageQuality` config setting.
 :::
 
 Image Resizer checks each source image against the following global safety limits before decoding it. These limits apply to automatic, bulk, and console resizing. An image that exceeds a limit is left unchanged and recorded as skipped in the resize log.
@@ -138,7 +138,7 @@ Craft doesn’t index folders that start with an underscore, so a name such as `
 
 Provide `enabled`, `imageWidth`, `imageHeight`, and `imageQuality` as an array, keyed by the volume ID. Ensure that you set `useGlobalSettings` to `false`.
 
-A volume’s `imageWidth` or `imageHeight` that’s blank or `null` uses the top-level value. Set it to `0` for no limit in that dimension on that volume.
+A volume’s `imageWidth` or `imageHeight` that’s blank or `null` uses the top-level value. Set it to `0` for no limit in that dimension on that volume. An `imageQuality` that’s blank, `null` or `0` uses the top-level value.
 :::
 
 
@@ -162,7 +162,7 @@ return [
 ];
 ```
 
-Setting the `useGlobalSettings` to `false` will ignore the top-level settings, and instead rely on settings in the `assetSourceSettings` setting.
+Setting `useGlobalSettings` to `false` uses each volume’s own settings from `assetSourceSettings`. The top-level `enabled` is ignored, so a volume without `enabled` set to `true` isn’t resized on upload. The top-level `imageWidth`, `imageHeight` and `imageQuality` are used for any volume that doesn’t set its own. All other settings, such as `skipLarger`, always apply to every volume.
 
 ```php
 <?php
@@ -171,8 +171,10 @@ return [
     '*' => [
         'useGlobalSettings' => false,
 
-        // These are ignored, instead use `assetSourceSettings`
+        // Ignored, because each volume sets its own
         'enabled' => true,
+
+        // Used by any volume that doesn’t set its own
         'imageWidth' => 2048,
         'imageHeight' => 2048,
         

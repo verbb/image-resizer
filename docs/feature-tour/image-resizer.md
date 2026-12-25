@@ -17,7 +17,7 @@ You'll be presented with a warning screen advising that the selected images will
 
 Under the hood, the batch processing is run through Craft's Queue service, which will allow you to process plenty of images as a background process.
 
-Additionally, using the plugin settings page (Bulk Resize tab), you can bulk-resize all assets in a single folder.
+You can also resize all the images in a folder from the **Resize Bulk** tab in the plugin settings. Select **Bulk Resize** beside the folder, then select **Include subfolders** in the confirmation window if you want to resize the images in its subfolders as well.
 
 ## Logs
 Each time an image is processed, a log item will be created to provide feedback on the task that has occurred. Particularly useful for resizing images. When using the Element Action, or bulk resizing, you'll be shown a summary of files resized and their state.
