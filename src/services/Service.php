@@ -119,7 +119,7 @@ class Service extends Component
      * @param int|null $quality
      *
      */
-    public function getImageQuality(string $path, int $quality = null): int
+    public function getImageQuality(string $path, ?int $quality = null): int
     {
         $desiredQuality = $quality ?: ImageResizer::$plugin->getSettings()->imageQuality;
         $desiredQuality = $desiredQuality ?: Craft::$app->getConfig()->getGeneral()->defaultImageQuality;

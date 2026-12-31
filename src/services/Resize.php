@@ -38,7 +38,7 @@ class Resize extends Component
      * @return bool Whether resized bytes were successfully persisted.
      * @throws InvalidConfigException
      */
-    public function resize(Asset $asset, string $filename, string $path, int $width = null, int $height = null, $taskId = null): bool
+    public function resize(Asset $asset, string $filename, string $path, ?int $width = null, ?int $height = null, $taskId = null): bool
     {
         $volume = $asset->getVolume();
         $assetIndexer = Craft::$app->getAssetIndexer();
