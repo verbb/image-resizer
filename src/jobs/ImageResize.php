@@ -29,7 +29,9 @@ class ImageResize extends BaseJob
 
     public function getDescription(): ?string
     {
-        return Craft::t('image-resizer', 'Resizing images');
+        // Craft also asks for this just before running the job, where an error would stop the rest of the queue. Image Resizer’s
+        // translations aren’t available while it’s disabled.
+        return ImageResizer::$plugin ? Craft::t('image-resizer', 'Resizing images') : 'Resizing images';
     }
 
     /**

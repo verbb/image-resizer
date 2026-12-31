@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a waiting “Resizing images” job stopping the rest of Craft’s queue while Image Resizer is disabled. The job now fails instead, and can be retried from the queue manager once Image Resizer is enabled again.
+
 ## 4.1.2 - 2026-12-28
 
 ### Changed
